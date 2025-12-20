@@ -1,0 +1,39 @@
+# 环境变量（包含敏感信息）
+.env
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# 虚拟环境
+venv/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 缓存文件
+.cache.sqlite
+spider/.cache.sqlite
+*.cache
+
+# 模型文件（如果太大可以取消注释排除）
+# models/*.pkl
+# models/*.h5
+
+# 日志
+*.log
+
+# 数据文件
+*.csv
+!spider/luoyang_weather_full_to_today.csv
+
+# 系统文件
+.DS_Store
+Thumbs.db
