@@ -29,7 +29,8 @@ class Database:
                 user=self.config['user'],
                 password=self.config['password'],
                 charset=self.config['charset'],
-                connect_timeout=5  # 添加超时设置
+                connect_timeout=5,
+                ssl={'ca': '/etc/ssl/certs/ca-certificates.crt'}  # 必须添加 SSL
             )
             try:
                 with connection.cursor() as cursor:
@@ -40,22 +41,24 @@ class Database:
                 connection.close()
         except pymysql.err.OperationalError as e:
             print(f"数据库连接失败: {e}")
-            print("请检查:")
-            print("1. MySQL服务是否已启动")
-            print(f"2. 数据库配置是否正确 (host={self.config['host']}, port={self.config['port']}, user={self.config['user']})")
-            print("3. 用户名和密码是否正确")
-            raise
-        except Exception as e:
-            print(f"创建数据库时出错: {e}")
-            raise
-    
+
     def connect(self):
         """连接到数据库"""
-        print("正在连接数据库...")
-        db_url = f"mysql+pymysql://{self.config['user']}:{self.config['password']}@{self.config['host']}:{self.config['port']}/{self.config['database']}?charset={self.config['charset']}"
-        self.engine = create_engine(db_url, echo=False)
-        self.connection = self.engine.connect()
-        print("数据库连接成功")
+        if self.engine is None:
+            try:
+                db_url = f"mysql+pymysql://{self.config['user']}:{self.config['password']}@{self.config['host']}:{self.config['port']}/{self.config['database']}?charset={self.config['charset']}"
+
+                self.engine = create_engine(
+                    db_url,
+                    echo=False,
+                    connect_args={"ssl": {"ca": "/etc/ssl/certs/ca-certificates.crt"}}
+                )
+                self.connection = self.engine.connect()
+                print("数据库连接成功 (已启用 SSL)")
+            except Exception as e:
+                print(f"数据库引擎创建失败: {e}")
+                self.engine = None
+                self.connection = None
         return self.connection
     
     def create_tables(self):
